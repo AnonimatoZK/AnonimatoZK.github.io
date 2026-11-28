@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07111f">
+  <title>Química em Foco | Cinética, Equilíbrio e pH</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --panel: #0d1b2b;
+      --panel-2: #12243a;
+      --panel-3: #172d45;
+      --text: #edf5ff;
+      --muted: #a8bad0;
+      --cyan: #48d9e8;
+      --blue: #6c9cff;
+      --line: rgba(160, 190, 220, .16);
+      --good: #7be0b2;
+      --radius: 18px;
+      --shadow: 0 18px 48px rgba(0,0,0,.24);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 80% 0%, rgba(72,217,232,.11), transparent 30rem),
+        radial-gradient(circle at 0% 70%, rgba(108,156,255,.09), transparent 28rem),
+        var(--bg);
+      font: 16px/1.65 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button, a { font: inherit; }
+    a { color: var(--cyan); }
+    .app-shell { display: grid; grid-template-columns: 270px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      position: sticky; top: 0; height: 100vh; padding: 28px 18px;
+      background: rgba(8, 20, 34, .92); border-right: 1px solid var(--line);
+      display: flex; flex-direction: column; gap: 28px; backdrop-filter: blur(16px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 0 10px; }
+    .brand-mark {
+      width: 42px; height: 42px; display: grid; place-items: center; border-radius: 14px;
+      color: #04131e; font-weight: 900; font-size: 20px;
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      box-shadow: 0 8px 24px rgba(72,217,232,.2);
+    }
+    .brand strong { display: block; letter-spacing: .02em; font-size: 15px; }
+    .brand small { color: var(--muted); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+    .nav-label { padding: 0 12px; color: #71869f; font-size: 10px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .navigation { display: grid; gap: 7px; }
+    .nav-button {
+      display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 13px;
+      border: 1px solid transparent; border-radius: 12px; color: var(--muted);
+      background: transparent; text-align: left; cursor: pointer; transition: .2s ease;
+    }
+    .nav-button .nav-icon { width: 24px; text-align: center; color: var(--cyan); font-size: 17px; }
+    .nav-button:hover { color: var(--text); background: rgba(255,255,255,.045); }
+    .nav-button.active {
+      color: var(--text); background: linear-gradient(100deg, rgba(72,217,232,.14), rgba(108,156,255,.09));
+      border-color: rgba(72,217,232,.22);
+    }
+    .sidebar-note {
+      margin-top: auto; padding: 15px; border: 1px solid var(--line); border-radius: 14px;
+      color: var(--muted); background: rgba(255,255,255,.025); font-size: 12px;
+    }
+    .sidebar-note strong { display: block; color: var(--text); margin-bottom: 5px; }
+
+    main { min-width: 0; padding: 34px clamp(18px, 4vw, 58px) 50px; }
+    .topline { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 28px; }
+    .eyebrow { color: var(--cyan); font-size: 11px; font-weight: 800; letter-spacing: .17em; text-transform: uppercase; }
+    .course-tag { color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; font-size: 12px; }
+    .hero {
+      position: relative; overflow: hidden; padding: clamp(25px, 5vw, 52px);
+      border: 1px solid rgba(72,217,232,.2); border-radius: 26px;
+      background: linear-gradient(115deg, rgba(18,44,67,.96), rgba(12,27,45,.92) 58%, rgba(22,42,68,.92));
+      box-shadow: var(--shadow); margin-bottom: 25px;
+    }
+    .hero::after {
+      content: "H₂O"; position: absolute; right: 4%; top: 4%; color: rgba(72,217,232,.07);
+      font-size: clamp(90px, 17vw, 210px); line-height: 1; font-weight: 900; pointer-events: none;
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 760px; }
+    h1 { margin: 10px 0 12px; font-size: clamp(32px, 5vw, 58px); line-height: 1.08; letter-spacing: -.045em; }
+    .hero p { max-width: 660px; margin: 0; color: #c0d0e2; font-size: 17px; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 24px; }
+    .pill { padding: 7px 11px; border: 1px solid var(--line); border-radius: 999px; color: #c7d8eb; background: rgba(255,255,255,.035); font-size: 12px; }
+
+    .page { display: none; animation: appear .28s ease; }
+    .page.active { display: block; }
+    @keyframes appear { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+    .section-heading { margin: 30px 0 18px; }
+    .section-heading h2 { margin: 0 0 5px; font-size: clamp(24px, 3vw, 34px); letter-spacing: -.025em; }
+    .section-heading p { margin: 0; color: var(--muted); }
+    h3 { margin: 0 0 10px; font-size: 18px; }
+    p { color: #c3d0df; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+    .card {
+      min-width: 0; padding: 22px; border: 1px solid var(--line); border-radius: var(--radius);
+      background: linear-gradient(145deg, rgba(18,36,57,.94), rgba(12,27,44,.94));
+      box-shadow: 0 10px 30px rgba(0,0,0,.12);
+    }
+    .card p:last-child { margin-bottom: 0; }
+    .card-kicker { color: var(--cyan); font-size: 10px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; margin-bottom: 9px; }
+    .formula {
+      margin: 15px 0; padding: 16px; border-radius: 13px; border: 1px solid rgba(72,217,232,.2);
+      background: rgba(72,217,232,.07); color: #e9fcff; font-family: "Cambria Math", Georgia, serif;
+      font-size: clamp(17px, 2vw, 21px); text-align: center; overflow-wrap: anywhere;
+    }
+    .info-list { padding-left: 20px; color: #c3d0df; }
+    .info-list li { margin: 9px 0; }
+    .info-list strong { color: var(--text); }
+    .callout { margin: 18px 0; padding: 15px 18px; border-left: 3px solid var(--cyan); border-radius: 0 12px 12px 0; background: rgba(72,217,232,.07); color: #cfe8ef; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; margin-top: 14px; }
+    table { width: 100%; border-collapse: collapse; min-width: 650px; }
+    th, td { padding: 13px 15px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--cyan); background: rgba(72,217,232,.07); font-size: 12px; letter-spacing: .04em; }
+    td { color: #c3d0df; }
+    tr:last-child td { border-bottom: 0; }
+
+    .video-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; }
+    .video-card { padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+    .video-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; margin-top: 14px; overflow: hidden; border-radius: 12px; background: #02070d; }
+    .video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .video-note { color: var(--muted); font-size: 12px; margin: 10px 0 0; }
+    .short-frame { max-width: 360px; margin-inline: auto; aspect-ratio: 9 / 16; }
+    .question { margin: 16px 0; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: rgba(18,36,57,.75); }
+    .question p { margin-top: 8px; }
+    .answer { margin-top: 14px; padding: 13px 15px; border-radius: 11px; background: rgba(123,224,178,.08); border: 1px solid rgba(123,224,178,.18); color: #c9f3df; }
+    .question img { display: block; max-width: 100%; height: auto; border-radius: 10px; margin: 12px 0; }
+    .simulator-frame { width: 100%; min-height: 620px; border: 1px solid var(--line); border-radius: 16px; background: white; }
+    footer { margin-top: 34px; padding: 22px; border: 1px solid var(--line); border-radius: var(--radius); background: rgba(13,27,43,.8); }
+    footer h3 { color: var(--cyan); }
+    footer li { margin: 8px 0; color: var(--muted); }
+    .mobile-bar { display: none; }
+
+    @media (max-width: 900px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { position: relative; height: auto; padding: 16px; gap: 14px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .navigation { display: flex; overflow-x: auto; padding-bottom: 4px; }
+      .nav-button { width: auto; flex: 0 0 auto; white-space: nowrap; }
+      .nav-label, .sidebar-note { display: none; }
+      main { padding-top: 24px; }
+    }
+    @media (max-width: 650px) {
+      .grid, .video-grid { grid-template-columns: 1fr; }
+      .topline { align-items: flex-start; flex-direction: column; }
+      .hero { border-radius: 19px; }
+      .card { padding: 18px; }
+      .simulator-frame { min-height: 540px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+
+<style>
+  body { background:#f4f7f9 !important; color:#263238 !important; font-family:Arial,Helvetica,sans-serif !important; }
+  .app-shell { display:block !important; }
+  .sidebar {
+    position:static !important; height:auto !important; padding:18px !important;
+    background:#174a68 !important; border:0 !important; gap:14px !important;
+  }
+  .brand { padding:0 !important; }
+  .brand-mark { background:#fff !important; color:#174a68 !important; box-shadow:none !important; }
+  .brand strong { color:#fff !important; }
+  .brand small { color:#dceaf0 !important; }
+  .nav-label,.sidebar-note { display:none !important; }
+  .navigation { display:flex !important; flex-wrap:wrap !important; gap:6px !important; }
+  .nav-button {
+    width:auto !important; padding:8px 11px !important; border-radius:5px !important;
+    color:#174a68 !important; background:#e3edf2 !important; border:0 !important;
+  }
+  .nav-button .nav-icon { display:none !important; }
+  .nav-button.active,.nav-button:hover { color:#fff !important; background:#287da0 !important; }
+  main { width:min(1000px,92%) !important; margin:25px auto !important; padding:0 !important; }
+  .topline { margin-bottom:15px !important; }
+  .eyebrow { color:#287da0 !important; }
+  .course-tag { color:#52636c !important; border-color:#d4dfe4 !important; }
+  .hero {
+    padding:28px !important; margin-bottom:20px !important; border-radius:8px !important;
+    background:#e5f0f4 !important; border:1px solid #cbdde5 !important; box-shadow:none !important;
+  }
+  .hero::after { display:none !important; }
+  .hero h1 { color:#174a68 !important; font-size:34px !important; }
+  .hero p { color:#40545e !important; font-size:16px !important; }
+  .pill { color:#174a68 !important; background:#fff !important; border-color:#cbdde5 !important; }
+  .section-heading h2 { color:#174a68 !important; }
+  .section-heading p,.card p,.info-list,.video-note { color:#465860 !important; }
+  .card,.video-card,.question,footer {
+    background:#fff !important; color:#263238 !important; border:1px solid #d9e2e7 !important;
+    border-radius:8px !important; box-shadow:none !important;
+  }
+  .card h3,.video-card h3,footer h3 { color:#236b88 !important; }
+  .card-kicker { color:#287da0 !important; }
+  .formula { background:#eef6f8 !important; color:#174a68 !important; border:0 !important; }
+  .callout { background:#eef6f8 !important; color:#40545e !important; }
+  th { background:#287da0 !important; }
+  td { color:#40545e !important; }
+  .answer { background:#edf7f0 !important; color:#315c40 !important; }
+  footer { margin:25px auto !important; width:min(1000px,92%) !important; }
+  @media(max-width:650px) {
+    main { margin-top:18px !important; }
+    .hero { padding:20px !important; }
+    .hero h1 { font-size:28px !important; }
+  }
+</style>
+
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">Q</div>
+        <div><strong>QUÍMICA EM FOCO</strong><small>Laboratório digital</small></div>
+      </div>
+
+      <div class="nav-label">Conteúdo da unidade</div>
+      <nav class="navigation" aria-label="Navegação principal">
+        <button class="nav-button active" data-page="inicio"><span class="nav-icon">⌂</span>Visão geral</button>
+        <button class="nav-button" data-page="cinetica"><span class="nav-icon">ϟ</span>Cinética química</button>
+        <button class="nav-button" data-page="equilibrio"><span class="nav-icon">⇌</span>Equilíbrio químico</button>
+        <button class="nav-button" data-page="ph"><span class="nav-icon">◉</span>Equilíbrio iônico e pH</button>
+        <button class="nav-button" data-page="experimentos"><span class="nav-icon">▶</span>Experimentos</button>
+        <button class="nav-button" data-page="enem"><span class="nav-icon">▤</span>Prática ENEM</button>
+        <button class="nav-button" data-page="simulador"><span class="nav-icon">⌁</span>Simulador PhET</button>
+      </nav>
+
+      <div class="sidebar-note">
+        <strong>Química 3 · IFMS</strong>
+        Material de apoio sobre transformações químicas, equilíbrio e acidez.
+      </div>
+    </aside>
+
+    <main>
+      <div class="topline">
+        <div class="eyebrow">Ciências da natureza · material de estudo</div>
+        <div class="course-tag">IFMS · Campus Ponta Porã</div>
+      </div>
+
+      <header class="hero">
+        <div class="hero-content">
+          <div class="eyebrow">Explore os fenômenos</div>
+          <h1>Físico-química<br>em perspectiva.</h1>
+          <p>Entenda o que controla a velocidade das reações, como os sistemas atingem o equilíbrio e de que maneira o pH aparece no cotidiano.</p>
+          <div class="hero-meta">
+            <span class="pill">Cinética química</span>
+            <span class="pill">Equilíbrio químico</span>
+            <span class="pill">Escala de pH</span>
+          </div>
+        </div>
+      </header>
+
+      <section class="page active" id="inicio">
+        <div class="section-heading">
+          <h2>Bem-vindo ao laboratório</h2>
+          <p>Selecione um tema no menu para acessar explicações, exemplos e atividades.</p>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <div class="card-kicker">Módulo 01</div>
+            <h3>Velocidade das reações</h3>
+            <p>A cinética química investiga a rapidez com que reagentes se transformam em produtos e os fatores que modificam essa velocidade.</p>
+          </article>
+          <article class="card">
+            <div class="card-kicker">Módulo 02</div>
+            <h3>Sistemas em equilíbrio</h3>
+            <p>Em uma reação reversível, as transformações direta e inversa podem ocorrer à mesma velocidade, mantendo constantes as concentrações.</p>
+          </article>
+          <article class="card">
+            <div class="card-kicker">Módulo 03</div>
+            <h3>Ácidos, bases e pH</h3>
+            <p>A escala de pH ajuda a comparar a acidez e a basicidade de soluções aquosas.</p>
+          </article>
+          <article class="card">
+            <div class="card-kicker">Atividade prática</div>
+            <h3>Observe e aplique</h3>
+            <p>Assista aos experimentos, resolva questões inspiradas no ENEM e explore a simulação interativa de pH.</p>
+          </article>
+        </div>
+        <div class="callout"><strong>Sobre o projeto:</strong> material desenvolvido para a unidade curricular de Química 3, dos cursos técnicos em Agricultura e Informática do IFMS — Campus Ponta Porã, sob orientação da professora Jaqueline Appolari.</div>
+        <div class="card">
+          <div class="card-kicker">Equipe</div>
+          <h3>Integrantes</h3>
+          <p>
+            Eduardo Souza Martins <br>
+            Enzo Torres <br>
+            João Francisco<br>
+            Jadson Félix <br>
+            Andrey Eduardo <br>
+            Felipe Schneider<br>
+            Lucas<br>
+          </p>
+        </div>
+      </section>
+
+      <section class="page" id="cinetica">
+        <div class="section-heading">
+          <div class="eyebrow">Módulo 01</div>
+          <h2>Cinética química</h2>
+          <p>O estudo da velocidade das transformações químicas.</p>
+        </div>
+        <div class="card">
+          <p>Para que uma reação aconteça, as partículas precisam colidir com orientação adequada e energia suficiente para superar a <strong>energia de ativação</strong>. A cinética química estuda a velocidade dessas reações e as condições que podem alterá-la.</p>
+          <div class="formula">Vm = |Δ[substância]| / Δt</div>
+          <p>A velocidade média relaciona a variação da concentração de uma substância ao intervalo de tempo considerado.</p>
+          <div class="formula">v = k · [A]<sup>m</sup> · [B]<sup>n</sup></div>
+          <p>Essa é uma forma geral da lei da velocidade, em que <em>k</em> representa a constante de velocidade e os expoentes dependem da reação estudada.</p>
+        </div>
+        <div class="section-heading"><h2>O que altera a velocidade?</h2><p>Quatro fatores importantes para interpretar reações do cotidiano.</p></div>
+        <div class="grid">
+          <article class="card"><div class="card-kicker">01 · Temperatura</div><h3>Agitação das partículas</h3><p>O aumento da temperatura eleva a energia cinética das partículas e pode aumentar a quantidade de colisões efetivas.</p></article>
+          <article class="card"><div class="card-kicker">02 · Superfície de contato</div><h3>Área exposta</h3><p>Um sólido dividido em partes menores apresenta maior área de contato com os demais reagentes, favorecendo a reação.</p></article>
+          <article class="card"><div class="card-kicker">03 · Concentração</div><h3>Quantidade por volume</h3><p>Uma concentração maior pode aumentar a frequência de colisões entre as partículas reagentes.</p></article>
+          <article class="card"><div class="card-kicker">04 · Catalisadores</div><h3>Caminho alternativo</h3><p>Catalisadores oferecem um caminho reacional com menor energia de ativação e não são consumidos globalmente no processo.</p></article>
+        </div>
+      </section>
+
+      <section class="page" id="equilibrio">
+        <div class="section-heading">
+          <div class="eyebrow">Módulo 02</div>
+          <h2>Equilíbrio químico</h2>
+          <p>Quando as reações direta e inversa acontecem à mesma velocidade.</p>
+        </div>
+        <div class="card">
+          <p>O equilíbrio químico é estabelecido em reações reversíveis quando a velocidade da reação direta se iguala à velocidade da reação inversa. Nesse estado dinâmico, as concentrações de reagentes e produtos permanecem constantes.</p>
+          <div class="formula">V<sub>direta</sub> = V<sub>inversa</sub></div>
+          <div class="formula">Kc = [produtos]<sup>coeficientes</sup> / [reagentes]<sup>coeficientes</sup></div>
+          <p>A expressão da constante de equilíbrio relaciona as concentrações das espécies participantes, elevadas aos respectivos coeficientes estequiométricos.</p>
+        </div>
+        <div class="section-heading"><h2>Princípio de Le Chatelier</h2><p>Um sistema em equilíbrio responde a perturbações de modo a reduzir seus efeitos.</p></div>
+        <div class="grid">
+          <article class="card"><h3>Concentração</h3><p>Adicionar uma substância tende a deslocar o equilíbrio no sentido de consumi-la. Retirar uma substância favorece sua reposição.</p></article>
+          <article class="card"><h3>Pressão</h3><p>Em sistemas gasosos, o aumento da pressão favorece o lado com menor número de mols de gás.</p></article>
+          <article class="card"><h3>Temperatura</h3><p>O aumento da temperatura favorece o sentido endotérmico, que absorve calor.</p></article>
+          <article class="card"><h3>Ideia central</h3><p>O deslocamento do equilíbrio é uma resposta do sistema à alteração imposta, não uma interrupção das reações.</p></article>
+        </div>
+      </section>
+
+      <section class="page" id="ph">
+        <div class="section-heading">
+          <div class="eyebrow">Módulo 03</div>
+          <h2>Equilíbrio iônico e pH</h2>
+          <p>A autoionização da água e a classificação das soluções.</p>
+        </div>
+        <div class="card">
+          <p>A água pode sofrer autoionização, formando íons hidrônio e hidróxido. A representação simplificada com H<sup>+</sup> é frequentemente utilizada nos cálculos introdutórios.</p>
+          <div class="formula">H₂O(l) ⇌ H⁺(aq) + OH⁻(aq)</div>
+          <div class="formula">Kw = [H⁺] · [OH⁻] = 10⁻¹⁴ (a 25 °C)</div>
+          <div class="formula">pH = −log[H⁺] &nbsp; | &nbsp; pOH = −log[OH⁻]</div>
+          <div class="formula">pH + pOH = 14 (a 25 °C)</div>
+        </div>
+        <div class="section-heading"><h2>Exemplos no cotidiano</h2><p>Valores aproximados; podem variar conforme a composição e as condições da amostra.</p></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Substância</th><th>pH aproximado</th><th>Classificação</th><th>Observação</th></tr></thead>
+            <tbody>
+              <tr><td>Suco de limão</td><td>2,0</td><td>Ácido</td><td>Contém ácido cítrico e apresenta concentração relativamente elevada de H⁺.</td></tr>
+              <tr><td>Shampoo</td><td>5,0</td><td>Levemente ácido</td><td>Muitas formulações são desenvolvidas para manter um pH compatível com cabelo e pele.</td></tr>
+              <tr><td>Leite</td><td>6,5</td><td>Levemente ácido</td><td>Sua acidez está relacionada, entre outros fatores, à composição e ao ácido láctico.</td></tr>
+              <tr><td>Água pura</td><td>7,0</td><td>Neutra</td><td>A 25 °C, apresenta concentrações iguais de H⁺ e OH⁻.</td></tr>
+              <tr><td>Sabão</td><td>10,0</td><td>Básico</td><td>Soluções de sabão costumam apresentar caráter alcalino.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="page" id="experimentos">
+        <div class="section-heading">
+          <div class="eyebrow">Atividade prática</div>
+          <h2>Experimentos em vídeo</h2>
+          <p>Registros da equipe para relacionar os conceitos químicos a observações práticas.</p>
+        </div>
+        <div class="video-grid">
+          <article class="video-card">
+            <div class="card-kicker">Experimento 01 · Cinética</div>
+            <h3>Temperatura</h3>
+            <p>Influência  da temperatura na velocidade de uma reação.</p>
+            <div class="video-frame">
+              <iframe
+                  width="315"
+                  height="560"
+                  src="https://www.youtube.com/embed/pgCpMqFrUhg"
+                  title="YouTube Shorts"
+                  frameborder="0"
+                  allowfullscreen>
+              </iframe>
+            </div>
+            <p class="video-note">Se o player não carregar, utilize a opção de assistir diretamente no YouTube.</p>
+          </article>
+          <article class="video-card">
+            <div class="card-kicker">Experimento 02 · Equilíbrio iônico</div>
+            <h3>Vulcão Químico</h3>
+          
+            <div class="video-frame short-frame">
+              <iframe
+                width="315"
+                height="560"
+                src="https://www.youtube.com/embed/o-fKAFJkFVo"
+                title="YouTube Shorts"
+                frameborder="0"
+                allowfullscreen>
+            </iframe>
+            </div>
+            <p class="video-note">O vídeo é um Short; por isso, o quadro utiliza proporção vertical.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="enem">
+        <div class="section-heading">
+          <div class="eyebrow">Fixação de conteúdo</div>
+          <h2>De olho no ENEM</h2>
+          <p>Questões e interpretações relacionadas aos conceitos estudados.</p>
+        </div>
+        <div class="section-heading"><h2>Cinética química</h2></div>
+        <article class="question">
+          <div class="card-kicker">Questão 01 · ENEM 2020</div>
+            <img src="https://adhanflb0.github.io/WhatsApp Image 2026-11-28 at 17.30.12.jpeg" alt="Imagem da questão sobre equilíbrio químico e esmalte dentário">
+          <div class="answer"><strong>Gabarito: C.</strong> A enzima diminui a energia de ativação da reação, aumentando sua velocidade, sem alterar a energia inicial dos reagentes nem a final dos produtos.</div>
+        </article>
+        <article class="question">
+          <div class="card-kicker">Questão 02 </div>
+            <img src="https://adhanflb0.github.io/WhatsApp Image 2026-11-28 at 17.29.53 (1).jpeg" alt="Imagem da questão sobre equilíbrio químico e esmalte dentário">
+          <div class="answer"><strong>Gabarito: E.</strong> O aumento da temperatura pode alterar a estrutura da catalase, diminuindo sua atividade e a velocidade da reação.</div>
+        </article>
+        <div class="section-heading"><h2>Equilíbrio químico</h2></div>
+        <article class="question">
+          <div class="card-kicker">Questão 03 · Equilíbrio e esmalte dentário</div>
+          <img src="https://adhanflb0.github.io/Captura%20de%20tela_2026-11-19_09-36-30.jpg" alt="Imagem da questão sobre equilíbrio químico e esmalte dentário">
+          <div class="answer"><strong>Gabarito informado: B.</strong> O refrigerante ácido aumenta a concentração de H⁺, que reage com OH⁻ formando água. Pelo princípio de Le Chatelier, o equilíbrio se desloca para repor o OH⁻, favorecendo a desmineralização do esmalte dentário.</div>
+        </article>
+        <article class="question">
+          <div class="card-kicker">Questão 04 · Equilíbrio e corais</div>
+          <img src="https://adhanflb0.github.io/Captura%20de%20tela_2026-11-19_09-41-36.jpg" alt="Imagem da questão sobre equilíbrio químico e corais">
+          <div class="answer"><strong>Gabarito informado: E.</strong> O CO₂ dissolvido na água participa da formação de ácido carbônico, que libera H⁺. Esses íons reduzem a disponibilidade de carbonato, contribuindo para a dissolução de estruturas calcárias dos corais.</div>
+        </article>
+      </section>
+
+      <section class="page" id="simulador">
+        <div class="section-heading">
+          <div class="eyebrow">Exploração interativa</div>
+          <h2>Simulador de escala de pH</h2>
+          <p>Explore soluções e observe como variam as concentrações de íons em meio aquoso.</p>
+        </div>
+        <div class="card">
+          <p>O simulador abaixo é disponibilizado pelo PhET Interactive Simulations, da University of Colorado Boulder.</p>
+          <iframe class="simulator-frame" src="https://phet.colorado.edu/sims/html/ph-scale/latest/ph-scale_all.html?locale=pt_BR" title="Simulador PhET de escala de pH" loading="lazy" allowfullscreen></iframe>
+        </div>
+      </section>
+
+      <footer>
+        <h3>Referências bibliográficas</h3>
+        <ul class="info-list">
+          <li>ATKINS, Peter; JONES, Loretta. <em>Princípios de Química: Questionando a vida moderna e o meio ambiente</em>. 5. ed. Porto Alegre: Bookman, 2012.</li>
+          <li>FELTRE, Ricardo. <em>Química: Físico-Química</em>. v. 2. 6. ed. São Paulo: Moderna, 2004.</li>
+          <li>USBERCO, João; SALVADOR, Edgard. <em>Química: Volume Único</em>. 9. ed. São Paulo: Saraiva, 2013.</li>
+          <li>PhET Interactive Simulations. <em>Escala de pH</em>. University of Colorado Boulder. Disponível em: https://phet.colorado.edu/. Acesso em: nov. 2026.</li>
+          <li>Estilização do site foi gerada por IA</li>
+        </ul>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const navigationButtons = document.querySelectorAll(".nav-button");
+    const pages = document.querySelectorAll(".page");
+
+    function openPage(pageId) {
+      const targetPage = document.getElementById(pageId);
+      if (!targetPage) return;
+
+      pages.forEach(page => page.classList.toggle("active", page === targetPage));
+      navigationButtons.forEach(button => {
+        const selected = button.dataset.page === pageId;
+        button.classList.toggle("active", selected);
+        button.setAttribute("aria-current", selected ? "page" : "false");
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    navigationButtons.forEach(button => {
+      button.addEventListener("click", () => openPage(button.dataset.page));
+    });
+  </script>
+</body>
+</html>
